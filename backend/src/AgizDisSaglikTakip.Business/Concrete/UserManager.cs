@@ -74,6 +74,10 @@ public class UserManager : IUserService
         if (user == null)
             return ServiceResult.Fail(ErrorMessages.UserNotFound);
 
+        // Demo hesabı e-postasıyla bulunuyor (bkz. DemoManager) — değişirse demo girişi bozulur.
+        if (user.IsDemo && dto.Email != user.Email)
+            return ServiceResult.Fail(ErrorMessages.DemoAccountLocked);
+
         if (!AuthBusinessRules.IsValidEmailFormat(dto.Email))
             return ServiceResult.Fail("Geçersiz e-posta formatı.");
 
@@ -146,6 +150,10 @@ public class UserManager : IUserService
         var user = await _userRepository.GetAsync(u => u.Id == userId);
         if (user == null)
             return ServiceResult.Fail(ErrorMessages.UserNotFound);
+
+        // Hesabı bir ziyaretçi silerse demo sonraki ziyaretçiler için açılamaz hale gelirdi.
+        if (user.IsDemo)
+            return ServiceResult.Fail(ErrorMessages.DemoAccountLocked);
 
         await SoftDeleteUserDataAsync(user);
 

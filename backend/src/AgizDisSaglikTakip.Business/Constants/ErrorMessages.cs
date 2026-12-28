@@ -6,4 +6,5 @@ public static class ErrorMessages
 {
     public const string UserNotFound = "Kullanıcı bulunamadı.";
     public const string GoalNotFound = "Hedef bulunamadı.";
+    public const string DemoAccountLocked = "Demo hesabı silinemez ve e-postası değiştirilemez.";
 }

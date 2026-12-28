@@ -39,6 +39,10 @@
   font-size: 0.9rem;
 }
 
+.demo-callout .demo-status {
+  margin: 0.6rem 0 0;
+}
+
 .demo-btn {
   background: transparent;
   color: var(--primary);

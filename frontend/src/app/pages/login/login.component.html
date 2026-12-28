@@ -8,6 +8,12 @@
   <button type="button" class="demo-btn" (click)="enterDemo()" [disabled]="isEnteringDemo">
     {{ isEnteringDemo ? ('login.demoPreparing' | transloco) : ('login.demoButton' | transloco) }}
   </button>
+  @if (isEnteringDemo && isServerWaking) {
+    <p class="demo-status" role="status">{{ 'login.demoWaking' | transloco }}</p>
+  }
+  @if (demoMode) {
+    <p class="demo-status">{{ 'login.demoNotice' | transloco }}</p>
+  }
 </div>
 
 <form [formGroup]="form" (ngSubmit)="submit()">

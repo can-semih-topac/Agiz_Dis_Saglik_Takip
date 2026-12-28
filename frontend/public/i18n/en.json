@@ -58,7 +58,9 @@
     "forgotPasswordLink": "Forgot Password",
     "demoIntro": "Before creating an account, you can explore the app using a sample account already filled with data.",
     "demoButton": "Show Demo",
-    "demoPreparing": "Preparing..."
+    "demoPreparing": "Preparing...",
+    "demoWaking": "Waking up the demo server, this can take about a minute...",
+    "demoNotice": "This is a demo version: data is temporary and no emails are sent."
   },
   "register": {
     "title": "Sign Up",

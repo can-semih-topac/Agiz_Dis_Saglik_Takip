@@ -13,8 +13,16 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDataAccessServices(this IServiceCollection services, IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        {
+            // Ücretsiz barındırmadaki demo (bkz. appsettings.Demo.json) SQL Server yerine
+            // container içindeki geçici bir SQLite dosyası kullanıyor.
+            if (bool.TryParse(configuration["DemoMode"], out var demoMode) && demoMode)
+                options.UseSqlite(connectionString);
+            else
+                options.UseSqlServer(connectionString);
+        });
 
         // ILoggerProvider olarak DI'a kayıtlı — ASP.NET Core bunu otomatik olarak logging'e dahil ediyor,
         // ayrıca builder.Logging.AddProvider(...) çağırmamıza gerek yok.

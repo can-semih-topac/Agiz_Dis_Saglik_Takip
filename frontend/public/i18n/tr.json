@@ -58,7 +58,9 @@
     "forgotPasswordLink": "Şifremi Unuttum",
     "demoIntro": "Hesap oluşturmadan önce, örnek verilerle dolu bir hesap üzerinden uygulamayı inceleyebilirsiniz.",
     "demoButton": "Tanıtımı Göster",
-    "demoPreparing": "Hazırlanıyor..."
+    "demoPreparing": "Hazırlanıyor...",
+    "demoWaking": "Demo sunucusu uyandırılıyor, bu yaklaşık 1 dakika sürebilir...",
+    "demoNotice": "Bu bir demo sürümüdür: veriler geçicidir ve e-posta gönderilmez."
   },
   "register": {
     "title": "Kayıt Ol",
