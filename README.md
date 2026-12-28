@@ -78,3 +78,63 @@ docker compose up -d --build
 ```
 
 Backend `localhost:5299`, frontend `localhost:4300` üzerinden ayağa kalkar. İlk açılışta veritabanı şeması ve örnek demo verisi otomatik oluşturulur.
+
+---
+
+## Sürüm Geçmişi
+
+Proje üç aşamada gelişti. Önceki sürümler ayrı repolarda değil, bu reponun commit geçmişinde duruyor.
+
+### v1 — Temel sürüm (MVP)
+
+Kod: [`v1-sunum`](https://github.com/can-semih-topac/Agiz_Dis_Saglik_Takip/tree/v1-sunum) etiketi (5 Ağustos 2026)
+
+- Kayıt, giriş, e-posta doğrulama, şifremi unuttum (JWT kimlik doğrulama + AES şifreleme)
+- Hedef (Goal) oluşturma ve yönetme
+- Durum kaydı (GoalStatus) ve not (StatusNote) ekleme
+- Rastgele öneri servisi
+- Kullanıcı profili görüntüleme / güncelleme
+- Temel Angular arayüzü: navbar, form doğrulama, silme onay modalı
+
+### v2 — Cilalama sürümü
+
+Kod: [`156827e`](https://github.com/can-semih-topac/Agiz_Dis_Saglik_Takip/tree/156827e015584bacceb7ef4139d9c513360309fe) commit'i (17 Ağustos 2026)
+
+v1'e ek olarak:
+
+- Google ile giriş
+- Açık / koyu / otomatik tema sistemi
+- Bize Ulaşın (geri bildirim) formu — e-posta gönderimi + veritabanı kaydı
+- Hedeflerde süreli / yapıldı takip türü ayrımı (TrackingType), seri (streak) takibi
+- Durum kayıtlarına not ve görsel ekleme, kayıt detay ekranı
+- Ana sayfada Bugün bölümü (hızlı ekleme), aylık takvim görünümü, en uzun seriler listesi
+- Önem derecesi ve seri uzunluğuna dayalı, kademeli (0-100) irade puanı ve geçmiş çizgi grafiği
+- "Bugün Yapılanlar"dan "Yapılması Gerekenler"e sürükle-bırak ile yanlış kaydı geri alma
+- WhatsApp tarzı arka plan deseni, genel arayüz ve performans iyileştirmeleri
+
+### v3 — Güncel sürüm
+
+Yukarıdaki [Özellikler](#özellikler) ve [Kullanılan Teknolojiler](#kullanılan-teknolojiler) bölümlerinde anlatılan sürüm. v2'den sonra eklenen başlıca yenilikler: admin paneli, demo hesabı, çoklu dil desteği, PWA, Redis, ElasticSearch, Sentry, Docker ve Jenkins.
+
+### Eski bir sürümü çalıştırma
+
+v1 ve v2, Docker desteğinden önceki sürümlerdir; .NET 8 SDK, Node.js `dotnet-ef` aracı ve yerel bir SQL Server gerektirir.
+
+```bash
+git checkout v1-sunum   # v2 için: git checkout 156827e
+
+# Backend (http://localhost:5299)
+cd backend/src/AgizDisSaglikTakip.WebAPI
+dotnet watch run
+
+# Frontend (http://localhost:4200), repo kök dizininde ayrı bir terminalde
+cd frontend
+npm ci
+npx @angular/cli@19 serve
+```
+
+Çalıştırmadan önce `appsettings.json` ve `AppDbContextFactory.cs` içindeki veritabanı bağlantısını kendi SQL Server'ınıza göre değiştirin. Güncel sürümün veritabanıyla çakışmaması için ayrı bir veritabanı adı kullanın, ardından `backend/src/AgizDisSaglikTakip.WebAPI` klasöründe şemayı oluşturun:
+
+```bash
+dotnet ef database update --project ../AgizDisSaglikTakip.DataAccess
+```
