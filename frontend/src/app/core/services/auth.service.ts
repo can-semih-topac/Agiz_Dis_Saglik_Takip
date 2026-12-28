@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map, retry, shareReplay } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AuthSession, GoogleLoginDto, LoginDto, LoginResultDto, RefreshTokenDto, RegisterDto, ResetPasswordDto, VerifyEmailDto, VerifyResetCodeDto } from '../models/auth.models';
 import { ServiceResult } from '../models/service-result';
@@ -25,6 +25,17 @@ export class AuthService {
   googleLogin(dto: GoogleLoginDto): Observable<ServiceResult<LoginResultDto>> {
     return this.http.post<ServiceResult<LoginResultDto>>(`${this.baseUrl}/google`, dto);
   }
+
+  // Ücretsiz barındırmadaki demo sunucusu ziyaret almayınca uyuyor, uyanması ~1 dakika sürüyor ve
+  // bu sırada istekler hata alabiliyor. Sunucu cevap verene kadar 3 saniyede bir yokluyoruz.
+  // shareReplay: giriş sayfası açılınca başlayan yoklamayı demo butonu da aynen kullanıyor.
+  readonly demoServerReady$: Observable<boolean> = this.http
+    .get(environment.apiBaseUrl.replace(/\/api$/, '/'), { responseType: 'text' })
+    .pipe(
+      retry({ count: 40, delay: 3000 }),
+      map(() => true),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
 
   // Demo hesabının verilerini sıfırlayıp tazeler ve o hesaba giriş token'ı döner.
   enterDemo(): Observable<ServiceResult<LoginResultDto>> {

@@ -2,6 +2,7 @@ import { AfterViewInit, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 import { Title } from '@angular/platform-browser';
 import { AuthService } from '../../core/services/auth.service';
 import { LoginDto } from '../../core/models/auth.models';
@@ -22,6 +23,14 @@ export class LoginComponent implements AfterViewInit {
 
   constructor(title: Title) {
     title.setTitle('Giriş Yap | ADS');
+
+    // Ziyaretçi butona basmadan sunucuyu uyandırmaya başlıyoruz ki bekleme kısalsın.
+    if (this.demoMode) {
+      this.authService.demoServerReady$.subscribe({
+        next: () => (this.isServerWaking = false),
+        error: () => (this.isServerWaking = false)
+      });
+    }
   }
 
   isSubmitting = false;
@@ -30,6 +39,8 @@ export class LoginComponent implements AfterViewInit {
   successMessage = '';
   showPassword = false;
   isEnteringDemo = false;
+  readonly demoMode = environment.demoMode;
+  isServerWaking = environment.demoMode;
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -73,7 +84,9 @@ export class LoginComponent implements AfterViewInit {
     this.errorMessage = '';
     this.isEnteringDemo = true;
 
-    this.authService.enterDemo().subscribe({
+    const serverReady$ = this.demoMode ? this.authService.demoServerReady$ : of(true);
+
+    serverReady$.pipe(switchMap(() => this.authService.enterDemo())).subscribe({
       next: (result) => {
         this.isEnteringDemo = false;
         if (result.success && result.data) {

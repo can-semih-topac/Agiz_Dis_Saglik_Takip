@@ -79,6 +79,10 @@ docker compose up -d --build
 
 Backend `localhost:5299`, frontend `localhost:4300` üzerinden ayağa kalkar. İlk açılışta veritabanı şeması ve örnek demo verisi otomatik oluşturulur.
 
+### Ücretsiz canlı demo
+
+Canlı demo, [`render.yaml`](render.yaml) ile Render'ın ücretsiz planında çalışır. Backend burada "demo modu" (`ASPNETCORE_ENVIRONMENT=Demo`) ile açılır: SQL Server yerine geçici bir SQLite dosyası, Redis yerine bellek içi önbellek kullanılır; ElasticSearch log araması ve e-posta gönderimi kapalıdır. Sunucu ziyaret almayınca uyur, ilk istekte uyanması yaklaşık 1 dakika sürer ve veriler her açılışta sıfırlanır. Tam sistem için yukarıdaki Docker kurulumunu kullanın.
+
 ---
 
 ## Sürüm Geçmişi

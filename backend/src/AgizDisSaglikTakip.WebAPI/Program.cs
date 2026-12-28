@@ -14,22 +14,33 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Demo modu: ücretsiz barındırmada SQL Server ve Redis olmadan çalışan, verisi her açılışta
+// sıfırlanan sürüm. ASPNETCORE_ENVIRONMENT=Demo ile açılıyor (bkz. appsettings.Demo.json, render.yaml).
+var isDemoMode = builder.Configuration.GetValue<bool>("DemoMode");
+
 // Sentry: işlenmemiş exception'ları ve ASP.NET Core isteklerini otomatik yakalayıp
 // sentry.io'ya gönderiyor. DSN, JWT/AES anahtarları gibi user-secrets'ta duruyor —
 // koda veya appsettings.json'a gömülmüyor.
 builder.WebHost.UseSentry(options =>
 {
-    options.Dsn = builder.Configuration["Sentry:Dsn"];
+    options.Dsn = isDemoMode ? string.Empty : builder.Configuration["Sentry:Dsn"];
     // Release Health: uygulamanın "sağlıklı" oturum/istek oranını izlemek için.
     options.AutoSessionTracking = true;
 });
 
 // Redis: şifre sıfırlama kodu gibi kısa ömürlü verileri SQL Server yerine burada,
 // kendiliğinden süresi dolacak şekilde tutacağız (bkz. AuthManager).
-builder.Services.AddStackExchangeRedisCache(options =>
+if (isDemoMode)
 {
-    options.Configuration = builder.Configuration["Redis:Configuration"] ?? "localhost:6379";
-});
+    builder.Services.AddDistributedMemoryCache();
+}
+else
+{
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration["Redis:Configuration"] ?? "localhost:6379";
+    });
+}
 
 // ElasticSearch: admin panelindeki loglarda tam metin arama yapabilmek için (bkz. LogManager).
 // ElasticsearchClient thread-safe ve oluşturulması maliyetli — tek bir örnek (singleton) yeterli.
@@ -84,11 +95,15 @@ builder.Services.AddAuthorization();
 // Angular dev server (localhost:4200) ve canlıdaki frontend (Cloudflare Tunnel üzerinden
 // ads.cansemihtopac.com) farklı origin'ler olduğu için tarayıcı bunlara açıkça izin
 // vermedikçe backend'e istek atmayı engelliyor (CORS).
+var allowedOrigins = new List<string> { "http://localhost:4200", "https://ads.cansemihtopac.com" };
+if (builder.Configuration["Cors:ExtraOrigin"] is { Length: > 0 } extraOrigin)
+    allowedOrigins.Add(extraOrigin);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularDev", policy =>
     {
-        policy.WithOrigins("http://localhost:4200", "https://ads.cansemihtopac.com")
+        policy.WithOrigins(allowedOrigins.ToArray())
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -103,7 +118,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await dbContext.Database.MigrateAsync();
+    // Migration'lar SQL Server'a özel — demo modundaki SQLite şeması doğrudan modelden oluşturuluyor.
+    if (isDemoMode)
+        await dbContext.Database.EnsureCreatedAsync();
+    else
+        await dbContext.Database.MigrateAsync();
 
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
 

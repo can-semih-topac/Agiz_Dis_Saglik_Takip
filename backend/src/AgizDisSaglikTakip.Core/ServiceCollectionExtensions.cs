@@ -41,7 +41,10 @@ public static class ServiceCollectionExtensions
             SenderPassword = configuration["Email:SenderPassword"]!
         };
         services.AddSingleton(emailSettings);
-        services.AddScoped<IEmailService, SmtpEmailService>();
+        if (bool.TryParse(configuration["DemoMode"], out var demoMode) && demoMode)
+            services.AddScoped<IEmailService, DisabledEmailService>();
+        else
+            services.AddScoped<IEmailService, SmtpEmailService>();
 
         var googleSettings = new GoogleSettings
         {
