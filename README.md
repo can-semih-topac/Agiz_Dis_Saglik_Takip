@@ -2,7 +2,7 @@
 
 Kullanıcıların diş fırçalama, diş ipi kullanımı, diş hekimi kontrolü gibi ağız-diş sağlığı alışkanlıklarını takip edip alışkanlık serilerini (streak) ve "irade puanı"nı görebildiği, tam ölçekli bir web uygulaması. TRtek stajı kapsamında sıfırdan geliştirildi — sadece işlevsel bir CRUD uygulaması değil, gerçek bir yazılım ekibinde kullanılan araç ve pratiklerin uçtan uca uygulanmasını hedefleyen bir proje.
 
-**Canlı demo:** [ads.cansemihtopac.com](https://ads.cansemihtopac.com) — kayıt olmadan "Tanıtımı Göster" ile örnek verilerle deneyebilirsiniz.
+**Canlı demo:** [ads-takip-demo.onrender.com](https://ads-takip-demo.onrender.com) — kayıt olmadan "Tanıtımı Göster" ile örnek verilerle deneyebilirsiniz.
 
 ---
 
